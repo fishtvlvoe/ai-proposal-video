@@ -39,7 +39,7 @@ Muse 每個帳號有一台雲端 Linux VM（Secure VM），可執行安裝指令
 3. VM 若已有 Chrome/Chromium，可先執行 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(command -v chromium || command -v chromium-browser || command -v google-chrome) bash scripts/setup.sh`，截圖與渲染會直接用該瀏覽器，免下載 Playwright Chromium。
 4. 先跑下方的 30 秒離線示範確認 `RESULT: READY` 與 `PIPELINE COMPLETE`。
 
-VM 限制：Linux 環境沒有 Apple Silicon 的 `bluemagpie-mlx`（請用 `edge-tts`、Gemini 或 fal.ai）；gflow 的 Google Flow 登入需要在 VM 內透過瀏覽器完成，可能受 Google 登入驗證影響；本包未在 Muse VM 內預先實測，第一次安裝請先跑離線示範。
+VM 限制：Linux 環境沒有 Apple Silicon 的 `bluemagpie-mlx`（請用 `edge-tts`、Gemini 或 fal.ai）；gflow 的 Google Flow 登入需要在 VM 內透過瀏覽器完成，可能受 Google 登入驗證影響；本包已在 Muse 雲端 VM 實測（2026-12-17）：環境檢查一次通過，30 秒離線示範完整跑通（29.53 秒、1920×1080、旁白＋BGM＋音效）。第一次安裝仍建議先跑離線示範確認。
 
 ## 包了什麼
 
