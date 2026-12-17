@@ -1,0 +1,10 @@
+{
+  "name": "ai-proposal-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable Hybrid C-Mode proposal & product demo video toolkit (Playwright capture + SSOT voice QA + BGM/SFX mix)",
+  "dependencies": {
+    "playwright-core": "^1.59.1"
+  }
+}

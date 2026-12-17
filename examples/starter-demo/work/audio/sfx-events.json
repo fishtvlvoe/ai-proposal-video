@@ -1,0 +1,78 @@
+[
+  {
+    "t": 7.03,
+    "type": "pop",
+    "tier": "minimal",
+    "note": "Pain card 1: 報價紀錄分散"
+  },
+  {
+    "t": 8.819,
+    "type": "pop",
+    "tier": "minimal",
+    "note": "Pain card 2: 信用額度沒預警"
+  },
+  {
+    "t": 11.64,
+    "type": "whoosh",
+    "tier": "minimal",
+    "note": "Enter laptop desk"
+  },
+  {
+    "t": 15.2,
+    "type": "click",
+    "tier": "standard",
+    "note": "d03 click login_btn"
+  },
+  {
+    "t": 16.32,
+    "type": "whoosh",
+    "tier": "minimal",
+    "note": "Zoom-in into Full UI"
+  },
+  {
+    "t": 16.89,
+    "type": "spotlight",
+    "tier": "standard",
+    "note": "d04 spotlight"
+  },
+  {
+    "t": 20.3,
+    "type": "alert",
+    "tier": "minimal",
+    "note": "d04 alert"
+  },
+  {
+    "t": 23.57,
+    "type": "whoosh",
+    "tier": "minimal",
+    "note": "Zoom-out closing CTA"
+  },
+  {
+    "t": 23.82,
+    "type": "chime",
+    "tier": "minimal",
+    "gain_db": -1.5,
+    "note": "Closing CTA card"
+  },
+  {
+    "t": 24.02,
+    "type": "pop",
+    "tier": "standard",
+    "gain_db": -2.0,
+    "note": "Closing chip 1: 即時查價"
+  },
+  {
+    "t": 24.27,
+    "type": "pop",
+    "tier": "standard",
+    "gain_db": -2.0,
+    "note": "Closing chip 2: 紅燈預警"
+  },
+  {
+    "t": 24.52,
+    "type": "pop",
+    "tier": "standard",
+    "gain_db": -2.0,
+    "note": "Closing chip 3: 一鍵對帳"
+  }
+]

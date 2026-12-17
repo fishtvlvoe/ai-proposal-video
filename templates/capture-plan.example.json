@@ -1,0 +1,34 @@
+{
+  "base_url": "http://localhost:3000",
+  "viewport": { "width": 1440, "height": 900 },
+  "output_dir": "assets/screens",
+  "coords_file": "assets/screens/coords.json",
+  "shots": [
+    {
+      "name": "01-login-empty",
+      "url": "/login",
+      "wait_for": { "selector": "input[name=email]" },
+      "actions": [
+        { "type": "wait", "ms": 300 }
+      ],
+      "coords": {
+        "login_user": { "selector": "input[name=email]" },
+        "login_btn": { "selector": "button[type=submit]" }
+      }
+    },
+    {
+      "name": "02-dashboard",
+      "actions": [
+        { "type": "fill", "selector": "input[name=email]", "value": "demo@example.com" },
+        { "type": "fill", "selector": "input[name=password]", "value": "demo" },
+        { "type": "click", "selector": "button[type=submit]" },
+        { "type": "wait_for", "selector": ".dashboard", "timeout": 15000 },
+        { "type": "wait", "ms": 500 }
+      ],
+      "coords": {
+        "kpis": { "selector": ".kpi-row" },
+        "alert_row": { "selector": ".alert-row" }
+      }
+    }
+  ]
+}

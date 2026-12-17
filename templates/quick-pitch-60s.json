@@ -1,0 +1,105 @@
+{
+  "project_slug": "quick-pitch-60s",
+  "version_tag": "v1",
+  "aspect": "16:9",
+  "brand": {
+    "name": "品牌名稱",
+    "product_label": "品牌名稱 · 60 秒快速簡介",
+    "browser_url": "app.example",
+    "accent": "#1e3a28",
+    "gold": "#c59d45",
+    "paper": "#f7f4eb"
+  },
+  "assets": {
+    "screens_dir": "assets/screens",
+    "coords_file": "assets/screens/coords.json",
+    "narrator_image": "../../assets/defaults/narrator-avatar.jpg"
+  },
+  "voice": {
+    "provider": "edge-tts",
+    "edge_voice": "zh-TW-HsiaoChenNeural",
+    "edge_rate": "-4%",
+    "pronunciation_map": {},
+    "pause_same_chapter": 0.60,
+    "pause_cross_chapter": 0.85,
+    "pause_end": 0.95
+  },
+  "gflow": {
+    "opening_shot": {
+      "still_file": "../../assets/defaults/office-opening.jpg"
+    },
+    "laptop_shot": {
+      "still_file": "default:laptop",
+      "screen_slot": { "left": 583, "top": 296, "width": 754, "height": 472 }
+    }
+  },
+  "audio": {
+    "mode": "both",
+    "bgm": "auto",
+    "bgm_idle_db": -18.5,
+    "bgm_duck_db": -7.0,
+    "sfx_density": "standard",
+    "sfx_gain_db": -9.5
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "type": "opening_pain",
+      "kicker": "01 · 痛點直擊",
+      "pain_title": "還在靠人工處理這些事嗎？",
+      "pain_cards": [
+        { "title": "耗時重複核對", "desc": "資料散落各處，查詢費時。", "color": "#c99738" },
+        { "title": "人工容易出錯", "desc": "缺少即時提醒與防呆機制。", "color": "#b85134" }
+      ],
+      "segments": [
+        { "id": "p01", "clauses": ["每天花太多時間在重複對帳跟找資料嗎？"] },
+        { "id": "p02", "clauses": ["紙本分散難查，", "一忙起來更容易遺漏出錯。"] }
+      ]
+    },
+    {
+      "number": 2,
+      "type": "laptop_intro",
+      "pill": "02 · 核心亮點演示",
+      "sub": "30 秒看完關鍵操作",
+      "title": "打開系統，三步驟完成日常作業",
+      "browser_label": "產品實機畫面",
+      "guide_header": "三大核心亮點",
+      "guide_cards": [
+        { "kicker": "亮點 01", "title": "秒速查詢", "desc": "輸入關鍵字立即呈現。" },
+        { "kicker": "亮點 02", "title": "一鍵彙總", "desc": "自動產出報表免重算。" }
+      ],
+      "segments": [
+        {
+          "id": "p03",
+          "clauses": ["用這套工具，打開畫面就能立刻上手。"],
+          "actions": [
+            { "at": 0.0, "screen": "01", "cursor_from": [30, 75], "cursor_to": "login_btn", "click": true, "click_at": 0.75 }
+          ]
+        },
+        {
+          "id": "p04",
+          "clauses": ["所有狀態一頁總覽，點一下就能完成作業。"],
+          "actions": [
+            { "at": 0.0, "screen": "03", "guide_index": 0, "spot": { "coord": "kpis", "label": "即時總覽" }, "sfx": "spotlight" }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "type": "closing_cta",
+      "badge": "歡迎預約體驗",
+      "backdrop_screen": "03",
+      "title": "立即體驗專屬雛形",
+      "subtitle": "所有功能皆可依團隊流程彈性客製。",
+      "chips": [
+        { "icon": "clock", "title": "快速上線", "desc": "舊資料無痛匯入" },
+        { "icon": "shield", "title": "權限控管", "desc": "內部資料安全保護" },
+        { "icon": "check", "title": "彈性客製", "desc": "貼合現場習慣" }
+      ],
+      "segments": [
+        { "id": "p05", "clauses": ["歡迎聯繫我們預約實際體驗。"] }
+      ]
+    }
+  ]
+}

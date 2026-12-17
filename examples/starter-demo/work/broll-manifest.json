@@ -1,0 +1,18 @@
+{
+  "opening_shot": {
+    "frames_dir": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/frames/opening_shot",
+    "frame_count": 1,
+    "spent_credits": 0
+  },
+  "laptop_shot": {
+    "frames_dir": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/frames/laptop_shot",
+    "frame_count": 1,
+    "spent_credits": 0,
+    "screen_slot": {
+      "left": 583,
+      "top": 296,
+      "width": 754,
+      "height": 472
+    }
+  }
+}

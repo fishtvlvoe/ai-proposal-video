@@ -1,0 +1,63 @@
+{
+  "project_slug": "starter-demo",
+  "ssot_verified": true,
+  "gate5_verified": true,
+  "gate5_blips_trimmed": 0,
+  "sfx_event_count": 12,
+  "deliverables": [
+    {
+      "file": "examples/starter-demo/output/starter-demo-v1-vo-only.mp4",
+      "size_mb": 4.35,
+      "duration_s": 29.533,
+      "video": "h264 1920x1080 yuv420p 30/1",
+      "audio": "aac 48000Hz 2ch",
+      "volume": {
+        "mean_db": "-22.7 dB",
+        "max_db": "-6.5 dB"
+      }
+    },
+    {
+      "file": "examples/starter-demo/output/starter-demo-v1-bgm-sfx.mp4",
+      "size_mb": 4.46,
+      "duration_s": 29.533,
+      "video": "h264 1920x1080 yuv420p 30/1",
+      "audio": "aac 48000Hz 2ch",
+      "volume": {
+        "mean_db": "-22.6 dB",
+        "max_db": "-6.6 dB"
+      }
+    }
+  ],
+  "keyframes": [
+    {
+      "label": "01_opening",
+      "t": 1.48,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-01_opening.jpg"
+    },
+    {
+      "label": "02_pain",
+      "t": 3.55,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-02_pain.jpg"
+    },
+    {
+      "label": "03_laptop",
+      "t": 5.02,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-03_laptop.jpg"
+    },
+    {
+      "label": "04_mid_a",
+      "t": 14.18,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-04_mid_a.jpg"
+    },
+    {
+      "label": "05_mid_b",
+      "t": 21.28,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-05_mid_b.jpg"
+    },
+    {
+      "label": "06_closing",
+      "t": 25.55,
+      "path": "/home/hatch/workspace/custom-skills/ai-proposal-video/ai-proposal-video/examples/starter-demo/work/qa/qa-06_closing.jpg"
+    }
+  ]
+}

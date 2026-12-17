@@ -1,0 +1,111 @@
+{
+  "project_slug": "starter-demo",
+  "version_tag": "v1",
+  "aspect": "16:9",
+  "brand": {
+    "name": "Acme CRM",
+    "product_label": "Acme CRM · 30 秒開箱展示",
+    "browser_url": "acme-crm.demo / 客戶總覽",
+    "accent": "#1e3a28",
+    "gold": "#c59d45",
+    "paper": "#f7f4eb"
+  },
+  "assets": {
+    "screens_dir": "assets/screens",
+    "coords_file": "assets/screens/coords.json",
+    "narrator_image": "../../assets/defaults/narrator-avatar.jpg"
+  },
+  "voice": {
+    "provider": "edge-tts",
+    "edge_voice": "zh-TW-HsiaoChenNeural",
+    "edge_rate": "-4%",
+    "pronunciation_map": {
+      "商行": "商航",
+      "90%": "百分之九十"
+    },
+    "pause_same_chapter": 0.65,
+    "pause_cross_chapter": 0.90,
+    "pause_end": 1.00
+  },
+  "gflow": {
+    "opening_shot": {
+      "still_file": "../../assets/defaults/office-opening.jpg"
+    },
+    "laptop_shot": {
+      "still_file": "default:laptop",
+      "screen_slot": { "left": 583, "top": 296, "width": 754, "height": 472 }
+    }
+  },
+  "audio": {
+    "mode": "both",
+    "bgm": "auto",
+    "bgm_idle_db": -18.5,
+    "bgm_duck_db": -7.0,
+    "sfx_density": "standard",
+    "sfx_gain_db": -9.5
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "type": "opening_pain",
+      "kicker": "01 · 現場痛點 · 紙本與報價容易出錯",
+      "pain_title": "還在靠人工翻表查報價嗎？",
+      "pain_cards": [
+        { "title": "報價紀錄分散", "desc": "客戶專屬價散在紙本與聊天紀錄，查詢耗時。", "color": "#c99738" },
+        { "title": "信用額度沒預警", "desc": "月結帳款接近上限無人提醒，增加收款風險。", "color": "#b85134" }
+      ],
+      "segments": [
+        { "id": "d01", "clauses": ["每天接聽各地商行的詢價電話，翻找紙本既耗時又容易報錯。"] },
+        { "id": "d02", "clauses": ["專屬價格難追蹤，", "月結超額也沒有即時提醒。"] }
+      ]
+    },
+    {
+      "number": 2,
+      "type": "laptop_intro",
+      "pill": "02 · 實機登入與數據總覽",
+      "sub": "三秒掌握全體客戶與額度警示",
+      "title": "帳號安全登入，上方四張指標卡一眼看清",
+      "browser_label": "Acme CRM · 客戶總覽儀表板",
+      "guide_header": "步驟導覽 · 實機展示",
+      "guide_cards": [
+        { "kicker": "步驟 01", "title": "帳號密碼控管", "desc": "保護內部客戶名冊與報價紀錄。" },
+        { "kicker": "步驟 02", "title": "即時營運儀表板", "desc": "客戶數、應收帳款與預警家數一次掌握。" },
+        { "kicker": "步驟 03", "title": "超額自動紅燈", "desc": "使用率超過 90% 立刻標紅提醒。" }
+      ],
+      "segments": [
+        {
+          "id": "d03",
+          "clauses": ["我們先做出這套系統雛形，直接操作給您看。"],
+          "actions": [
+            { "at": 0.0, "screen": "01", "cursor_from": [28, 78], "cursor_to": "login_user", "move_dur": 1.1 },
+            { "at": 0.45, "screen": "02", "cursor_from": "login_user", "cursor_to": "login_btn", "move_dur": 1.0, "click": true, "click_at": 0.78 }
+          ]
+        },
+        {
+          "id": "d04",
+          "clauses": ["登入後上方四張數據卡掌握全貌，超過 90% 立刻跳紅燈提醒。"],
+          "actions": [
+            { "at": 0.0, "screen": "03", "guide_index": 1, "cursor_from": "login_btn", "cursor_to": [80, 14], "move_dur": 1.0, "spot": { "coord": "kpis", "label": "四大營運指標" }, "sfx": "spotlight" },
+            { "at": 0.55, "screen": "03", "guide_index": 2, "danger": true, "cursor_from": [80, 14], "cursor_to": "alert_row", "move_dur": 0.8, "spot": { "coord": "alert_row", "label": "92% 紅燈預警", "danger": true }, "sfx": "alert" }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "type": "closing_cta",
+      "badge": "Acme CRM · 開箱範例",
+      "backdrop_screen": "03",
+      "title": "歡迎體驗，所有欄位皆可客製",
+      "subtitle": "本片由 Proposal Video Engine 全自動產出，0 付費點數、口白與字幕 100% 一致。",
+      "chips": [
+        { "icon": "dollar", "title": "即時查價", "desc": "三秒帶出專屬價" },
+        { "icon": "alert", "title": "紅燈預警", "desc": "提前把關呆帳風險" },
+        { "icon": "file", "title": "一鍵對帳", "desc": "自動彙總出貨明細" }
+      ],
+      "segments": [
+        { "id": "d05", "clauses": ["歡迎親自體驗這套系統，所有流程都能依需求客製。"] }
+      ]
+    }
+  ]
+}

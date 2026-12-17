@@ -1,0 +1,30 @@
+[project]
+name = "proposal-video-engine"
+version = "1.0.0"
+description = "Reusable Hybrid C-Mode proposal & product demo video factory (Playwright + SSOT Voice QA + Dual BGM/SFX Mix)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "soundfile>=0.12",
+  "edge-tts>=6.1.12",
+]
+
+[project.optional-dependencies]
+mlx = [
+  "librosa>=0.10",
+  "huggingface-hub>=0.24",
+  "transformers>=4.44",
+]
+
+[project.scripts]
+proposal-video = "engine.run_pipeline:main"
+proposal-video-doctor = "engine.doctor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["engine", "scripts"]

@@ -1,0 +1,138 @@
+{
+  "project_slug": "client-product-demo",
+  "version_tag": "v1",
+  "aspect": "16:9",
+  "brand": {
+    "name": "客戶企業名稱",
+    "product_label": "客戶企業 · 專屬系統 Demo 導覽",
+    "browser_url": "demo.example / 系統管理",
+    "accent": "#1e3a28",
+    "gold": "#c59d45",
+    "paper": "#f7f4eb"
+  },
+  "assets": {
+    "screens_dir": "assets/screens",
+    "coords_file": "assets/screens/coords.json",
+    "narrator_image": "../../assets/defaults/narrator-avatar.jpg"
+  },
+  "voice": {
+    "provider": "edge-tts",
+    "edge_voice": "zh-TW-HsiaoChenNeural",
+    "edge_rate": "-4%",
+    "pronunciation_map": {
+      "銀行": "銀航",
+      "30 天": "三十天",
+      "90%": "百分之九十"
+    },
+    "pause_same_chapter": 0.65,
+    "pause_cross_chapter": 0.90,
+    "pause_end": 1.00
+  },
+  "gflow": {
+    "opening_shot": {
+      "still_file": "../../assets/defaults/office-opening.jpg"
+    },
+    "laptop_shot": {
+      "still_file": "default:laptop",
+      "screen_slot": { "left": 583, "top": 296, "width": 754, "height": 472 }
+    }
+  },
+  "audio": {
+    "mode": "both",
+    "bgm": "auto",
+    "bgm_idle_db": -18.5,
+    "bgm_duck_db": -7.0,
+    "sfx_density": "standard",
+    "sfx_gain_db": -9.5
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "type": "opening_pain",
+      "kicker": "01 · 現場情境 · 每日作業痛點",
+      "pain_title": "傳統作業最常遇到的三個問題",
+      "pain_cards": [
+        { "title": "痛點一標題", "desc": "痛點一簡短說明。", "color": "#c99738" },
+        { "title": "痛點二標題", "desc": "痛點二簡短說明。", "color": "#b85134" },
+        { "title": "痛點三標題", "desc": "痛點三簡短說明。", "color": "#4b231d" }
+      ],
+      "segments": [
+        { "id": "s01", "clauses": ["開場描述現場真實工作情境（每句建議 14 到 22 字）。"] },
+        { "id": "s02", "clauses": ["前半段講核心痛點一與二，", "後半段講痛點三造成的損失。"] }
+      ]
+    },
+    {
+      "number": 2,
+      "type": "laptop_intro",
+      "pill": "02 · 登入與總覽",
+      "sub": "快速進入系統掌握全貌",
+      "title": "帳號控管登入，關鍵指標一眼掌握",
+      "browser_label": "專屬系統 · 實機操作",
+      "guide_header": "步驟導覽 · 登入與總覽",
+      "guide_cards": [
+        { "kicker": "步驟 01", "title": "安全登入", "desc": "帳號密碼控管內部資料。" },
+        { "kicker": "步驟 02", "title": "數據總覽", "desc": "即時掌握營運核心指標。" }
+      ],
+      "segments": [
+        {
+          "id": "s03",
+          "clauses": ["我們先做出這套系統雛形，實際操作給您看。"],
+          "actions": [
+            { "at": 0.0, "screen": "01", "cursor_from": [28, 78], "cursor_to": "login_user", "move_dur": 1.2 },
+            { "at": 0.45, "screen": "02", "cursor_from": "login_user", "cursor_to": "login_btn", "click": true, "click_at": 0.78 }
+          ]
+        },
+        {
+          "id": "s04",
+          "clauses": ["登入後上方數據卡立刻掌握全貌。"],
+          "actions": [
+            { "at": 0.0, "screen": "02", "guide_index": 0, "cursor_from": "login_user", "cursor_to": "login_btn", "click": true, "click_at": 0.35 },
+            { "at": 0.42, "screen": "03", "guide_index": 1, "cursor_from": "login_btn", "cursor_to": [82, 16], "spot": { "coord": "kpis", "label": "關鍵營運指標" }, "sfx": "spotlight" }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "type": "ui_walkthrough",
+      "pill": "03 · 核心功能實機展示",
+      "pill_gold": true,
+      "sub": "實機點擊演示核心流程",
+      "title": "點開資料立刻查看完整明細",
+      "browser_label": "專屬系統 · 核心操作",
+      "guide_header": "核心功能導覽",
+      "guide_cards": [
+        { "kicker": "功能 01", "title": "即時查詢", "desc": "三秒定位目標資料。" },
+        { "kicker": "功能 02", "title": "異常預警", "desc": "超標自動跳紅燈提示。" }
+      ],
+      "segments": [
+        {
+          "id": "s05",
+          "guide_index": 0,
+          "clauses": ["輸入關鍵字立刻篩選出目標資料。"],
+          "actions": [
+            { "at": 0.0, "screen": "03", "cursor_from": [72, 22], "cursor_to": "search_input", "click": true, "click_at": 0.42 },
+            { "at": 0.45, "screen": "04", "cursor_from": "search_input", "cursor_to": "row_first", "spot": { "coord": "search_input", "label": "關鍵字秒查" }, "sfx": "spotlight" }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "type": "closing_cta",
+      "badge": "客戶企業 · 專屬系統 Demo",
+      "backdrop_screen": "03",
+      "title": "歡迎點開體驗，欄位皆可客製",
+      "subtitle": "所有表單欄位、權限規則與報表格式，皆可依貴公司現場習慣量身調整。",
+      "chips": [
+        { "icon": "dollar", "title": "報價準確", "desc": "自動帶出規則價" },
+        { "icon": "pin", "title": "多點管理", "desc": "資訊集中不遺漏" },
+        { "icon": "alert", "title": "即時預警", "desc": "風險提前把關" },
+        { "icon": "file", "title": "一鍵匯出", "desc": "報表快速產出" }
+      ],
+      "segments": [
+        { "id": "s06", "clauses": ["歡迎點開系統親自體驗，", "所有流程都能依貴公司習慣客製調整。"] }
+      ]
+    }
+  ]
+}

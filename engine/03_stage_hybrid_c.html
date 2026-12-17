@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Proposal Video Engine — Hybrid C-Mode Data-Driven Stage (16:9)</title>
+<style>
+  :root {
+    --accent: #1e3a28;
+    --accent-soft: #2d5a3d;
+    --gold: #c59d45;
+    --paper: #f7f4eb;
+    --ink: #1a241b;
+    --muted: #546152;
+    --danger: #b83227;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--paper);
+    font-family: "Noto Sans TC", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(45, 90, 61, 0.06) 0%, transparent 45%),
+      radial-gradient(circle at 88% 90%, rgba(197, 157, 69, 0.08) 0%, transparent 48%),
+      var(--paper);
+  }
+
+  /* === TOP-RIGHT CHROME === */
+  .top-chrome {
+    position: absolute; right: 64px; top: 38px; z-index: 40;
+    display: flex; align-items: center; gap: 14px; opacity: 0;
+  }
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #dfdace;
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    box-shadow: 0 4px 14px rgba(24, 35, 28, 0.06);
+  }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-soft); }
+  .ch-dots {
+    display: flex; align-items: center; gap: 7px;
+    padding: 10px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #dfdace;
+  }
+  .ch-dot { width: 14px; height: 6px; border-radius: 999px; background: #dad5c7; }
+  .ch-dot.past { background: #89a592; }
+  .ch-dot.active { width: 28px; background: var(--accent); }
+
+  /* === LAYER 1: FLOW SHOT 1 (Real-world Opening Pain B-roll) === */
+  .c-layer-shot1 {
+    position: absolute; inset: 0; z-index: 12;
+    opacity: 0; overflow: hidden; background: #141812; pointer-events: none;
+  }
+  .c-layer-shot1 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .c-shot1-vignette {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(16,22,17,0.22) 0%, rgba(16,22,17,0.0) 28%, rgba(16,22,17,0.08) 65%, rgba(16,22,17,0.58) 100%);
+  }
+  .c-shot1-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(95deg, rgba(16,22,17,0.18) 0%, rgba(16,22,17,0.32) 45%, rgba(16,22,17,0.78) 100%);
+    opacity: 0;
+  }
+  .c-shot1-kicker {
+    position: absolute; left: 68px; top: 54px;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 20px; border-radius: 999px;
+    background: rgba(20, 26, 20, 0.76); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f7f4eb; font-size: 20px; font-weight: 600; letter-spacing: 0.04em;
+  }
+  .c-kicker-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+  .c-pain-overlay {
+    position: absolute; right: 72px; top: 138px; width: 760px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .c-pain-head {
+    color: #f7f4eb; font-size: 36px; font-weight: 800; line-height: 1.28;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.35); margin-bottom: 6px; opacity: 0;
+  }
+  .c-pain-card {
+    background: rgba(247, 244, 235, 0.95);
+    border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 14px; padding: 18px 22px;
+    display: flex; align-items: flex-start; gap: 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.28); opacity: 0;
+  }
+  .c-pain-bar { width: 7px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
+  .c-pain-card h3 { font-size: 22px; font-weight: 800; color: #162118; margin-bottom: 4px; }
+  .c-pain-card p { font-size: 16px; color: #475445; line-height: 1.48; }
+
+  /* === LAYER 2: FLOW SHOT 2 (Pixel-Locked Laptop Desk + Embedded UI) === */
+  .c-layer-shot2 {
+    position: absolute; inset: 0; z-index: 16;
+    opacity: 0; overflow: hidden; background: #e8e4da;
+    transform-origin: 50% 49.27%; pointer-events: none;
+  }
+  .c-shot2-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .c-laptop-slot {
+    position: absolute;
+    left: 583px; top: 296px; width: 754px; height: 472px;
+    border-radius: 3px; overflow: hidden; background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+  }
+  .c-laptop-slot img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top left; opacity: 0;
+  }
+  .c-laptop-glass {
+    position: absolute; inset: 0; z-index: 20; pointer-events: none;
+    background: linear-gradient(128deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 34%, rgba(255,255,255,0) 56%, rgba(0,0,0,0.06) 100%);
+  }
+  .c-laptop-cursor {
+    position: absolute; z-index: 18; pointer-events: none; opacity: 0;
+    transform: translate(-3px, -2px);
+  }
+  .c-laptop-ripple {
+    position: absolute; left: -16px; top: -16px; width: 36px; height: 36px;
+    border-radius: 50%; border: 2.5px solid var(--gold);
+    background: rgba(197,157,69,0.22); opacity: 0;
+  }
+  .c-closing-scrim {
+    position: absolute; inset: 0; z-index: 25;
+    background: rgba(247, 244, 235, 0.72); backdrop-filter: blur(5px); opacity: 0;
+  }
+
+  /* === LAYER 3: FULL PLAYWRIGHT LIVE DEMO STAGE === */
+  .scene { position: absolute; inset: 0; padding: 38px 64px 0 64px; opacity: 0; }
+  #sceneDemo { z-index: 22; }
+  #sceneCh6 { z-index: 28; background: transparent; padding: 0; }
+
+  .eyebrow-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 999px;
+    background: var(--accent); color: #f7f4eb; font-size: 17px; font-weight: 700; letter-spacing: 0.03em;
+  }
+  .pill.gold { background: var(--gold); color: #1c1a14; }
+  .eyebrow-sub { font-size: 19px; font-weight: 600; color: var(--muted); }
+  .scene-title { font-size: 38px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; margin-bottom: 18px; }
+
+  .demo-grid { display: grid; grid-template-columns: 1024px 1fr; gap: 28px; align-items: start; }
+  .browser-frame {
+    width: 1024px; background: #ffffff; border-radius: 14px;
+    border: 1.5px solid #d9d4c5; box-shadow: 0 22px 54px rgba(24, 35, 28, 0.13);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .browser-bar {
+    height: 38px; background: var(--accent); color: #eef2ee;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; font-size: 13.5px; font-weight: 600;
+  }
+  .b-dots { display: flex; gap: 6px; }
+  .b-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.34); }
+  .viewport { position: relative; width: 1024px; height: 640px; overflow: hidden; background: #f9fafb; }
+  .screen-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top left; opacity: 0;
+  }
+  .spot {
+    position: absolute; border: 3px solid var(--accent-soft); border-radius: 8px;
+    background: rgba(45, 90, 61, 0.08); box-shadow: 0 0 0 4px rgba(45, 90, 61, 0.18);
+    opacity: 0; z-index: 12; pointer-events: none;
+  }
+  .spot.danger {
+    border-color: var(--danger); background: rgba(184, 50, 39, 0.08);
+    box-shadow: 0 0 0 4px rgba(184, 50, 39, 0.20);
+  }
+  .spot-tag {
+    position: absolute; left: 0; top: -32px;
+    background: var(--accent); color: #ffffff;
+    font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 6px;
+    white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .spot.danger .spot-tag { background: var(--danger); }
+
+  .cursor-wrap { position: absolute; z-index: 20; pointer-events: none; opacity: 0; transform: translate(-4px, -3px); }
+  .click-ripple {
+    position: absolute; left: -20px; top: -20px; width: 44px; height: 44px;
+    border-radius: 50%; border: 3px solid var(--gold); background: rgba(197, 157, 69, 0.24); opacity: 0;
+  }
+  .click-ripple.danger { border-color: var(--danger); background: rgba(184, 50, 39, 0.22); }
+  .cursor-svg { filter: drop-shadow(0 3px 6px rgba(0,0,0,0.32)); }
+
+  /* Right guide rail */
+  .guide-panel { display: flex; flex-direction: column; gap: 13px; }
+  .guide-header {
+    font-size: 16px; font-weight: 700; color: var(--accent-soft);
+    letter-spacing: 0.03em; padding-bottom: 6px; border-bottom: 1.5px solid #dfdace;
+  }
+  .g-card {
+    background: #ffffff; border: 1.5px solid #e1dcd0; border-radius: 12px;
+    padding: 15px 18px; opacity: 0.44; box-shadow: 0 4px 12px rgba(24, 35, 28, 0.04);
+  }
+  .g-card.compact { padding: 11px 15px; }
+  .g-card.active { opacity: 1; border-color: var(--accent-soft); box-shadow: 0 10px 24px rgba(45, 90, 61, 0.14); }
+  .g-card.done { opacity: 0.72; border-color: #bdcdc1; }
+  .g-card.danger { opacity: 1; border-color: var(--danger); background: #fff9f8; box-shadow: 0 10px 24px rgba(184, 50, 39, 0.14); }
+  .g-k { font-size: 13px; font-weight: 700; color: var(--accent-soft); margin-bottom: 4px; }
+  .g-card.danger .g-k { color: var(--danger); }
+  .g-card h3 { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .g-card.compact h3 { font-size: 18px; margin-bottom: 2px; }
+  .g-card p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+  .g-card.compact p { font-size: 14px; }
+
+  /* === CLOSING CTA === */
+  .closing-wrap {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    padding-bottom: 90px;
+  }
+  .closing-card {
+    width: 1360px; background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid #dcd7c9; border-top: 6px solid var(--accent);
+    border-radius: 18px; padding: 48px 54px; text-align: center;
+    box-shadow: 0 28px 70px rgba(24, 35, 28, 0.16); opacity: 0;
+  }
+  .closing-title { font-size: 48px; font-weight: 800; color: var(--ink); margin: 18px 0 14px; }
+  .closing-sub { font-size: 21px; color: var(--muted); max-width: 980px; margin: 0 auto 34px; line-height: 1.58; }
+  .closing-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .c-chip {
+    background: #f6f5f0; border: 1px solid #e2ded2; border-radius: 12px;
+    padding: 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0;
+  }
+  .c-chip-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #f7f4eb;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-chip b { font-size: 18px; color: var(--ink); }
+  .c-chip span { font-size: 14.5px; color: var(--muted); }
+
+  /* === BOTTOM-LEFT NARRATOR === */
+  .narrator-wrap {
+    position: absolute; left: 54px; bottom: 38px; width: 164px; height: 164px;
+    z-index: 48; pointer-events: none; opacity: 0;
+  }
+  .narrator-halo-outer {
+    position: absolute; inset: -16px; border-radius: 50%;
+    border: 2.5px solid rgba(197, 157, 69, 0.55);
+    background: radial-gradient(circle, rgba(197, 157, 69, 0.18) 0%, transparent 72%);
+  }
+  .narrator-halo-inner {
+    position: absolute; inset: -7px; border-radius: 50%;
+    border: 2px solid rgba(45, 90, 61, 0.45);
+  }
+  .narrator-circle {
+    position: relative; width: 164px; height: 164px; border-radius: 50%;
+    border: 4.5px solid var(--gold); background: #ede6d6; overflow: hidden;
+    box-shadow: 0 14px 32px rgba(24, 35, 28, 0.22);
+  }
+  .narrator-circle img {
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; transform: scale(1.06);
+  }
+
+  /* === PERSISTENT BOTTOM SUBTITLE BAR === */
+  .subtitle-wrap {
+    position: absolute; left: 256px; right: 68px; bottom: 46px;
+    display: flex; justify-content: center; z-index: 52; pointer-events: none;
+  }
+  .subtitle-wrap.full-center { left: 68px; right: 68px; }
+  .subtitle-box {
+    background: rgba(30, 27, 23, 0.88); color: #ffffff;
+    font-size: 31px; font-weight: 500; line-height: 1.42;
+    padding: 12px 28px; border-radius: 9px; letter-spacing: 0.03em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0; max-width: 1520px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top-chrome" id="topChrome">
+    <div class="brand-chip"><span class="brand-dot"></span><span id="brandLabel"></span></div>
+    <div class="ch-dots" id="chDots"></div>
+  </div>
+
+  <!-- Layer 1: Flow Shot 1 Opening -->
+  <div class="c-layer-shot1" id="cLayerShot1">
+    <img id="cShot1Img" src="" alt="">
+    <div class="c-shot1-vignette"></div>
+    <div class="c-shot1-scrim" id="cShot1Scrim"></div>
+    <div class="c-shot1-kicker"><span class="c-kicker-dot"></span><span id="openingKicker"></span></div>
+    <div class="c-pain-overlay" id="painOverlay"></div>
+  </div>
+
+  <!-- Layer 2: Flow Shot 2 Pixel-Locked Laptop Desk -->
+  <div class="c-layer-shot2" id="cLayerShot2">
+    <img class="c-shot2-bg" id="cShot2Img" src="" alt="">
+    <div class="c-laptop-slot" id="laptopSlot">
+      <div id="laptopScreens"></div>
+      <div class="c-laptop-cursor" id="lapCursor">
+        <div class="c-laptop-ripple" id="lapRipple"></div>
+        <svg width="22" height="24" viewBox="0 0 32 36" fill="none">
+          <path d="M4 3L27 17.5L16.5 20.5L11.5 31L4 3Z" fill="#1c3a2e" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="c-laptop-glass"></div>
+    </div>
+    <div class="c-closing-scrim" id="cClosingScrim"></div>
+  </div>
+
+  <!-- Layer 3: Full Playwright Live Demo -->
+  <section class="scene" id="sceneDemo">
+    <div class="eyebrow-row">
+      <span class="pill" id="demoPill"></span>
+      <span class="eyebrow-sub" id="demoSub"></span>
+    </div>
+    <h1 class="scene-title" id="demoTitle"></h1>
+    <div class="demo-grid">
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="b-dots"><i></i><i></i><i></i></div>
+          <span id="browserLabel"></span>
+          <span>Live Demo</span>
+        </div>
+        <div class="viewport" id="demoViewport">
+          <div id="fullScreens"></div>
+          <div class="spot" id="spotBox"><span class="spot-tag" id="spotTag"></span></div>
+          <div class="cursor-wrap" id="cursorWrap">
+            <div class="click-ripple" id="clickRipple"></div>
+            <svg class="cursor-svg" width="32" height="36" viewBox="0 0 32 36" fill="none">
+              <path d="M4 3L27 17.5L16.5 20.5L11.5 31L4 3Z" fill="#1c3a2e" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div id="guideContainer"></div>
+    </div>
+  </section>
+
+  <!-- Layer 4: Closing CTA -->
+  <section class="scene" id="sceneCh6">
+    <div class="closing-wrap">
+      <div class="closing-card" id="closingCard">
+        <span class="pill gold" id="closingBadge"></span>
+        <h1 class="closing-title" id="closingTitle"></h1>
+        <p class="closing-sub" id="closingSub"></p>
+        <div class="closing-chips" id="closingChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="narrator-wrap" id="narratorWrap">
+    <div class="narrator-halo-outer" id="haloOuter"></div>
+    <div class="narrator-halo-inner" id="haloInner"></div>
+    <div class="narrator-circle" id="narratorCircle"><img id="narratorImg" src="" alt="Narrator"></div>
+  </div>
+
+  <div class="subtitle-wrap" id="subtitleWrap">
+    <div class="subtitle-box" id="subtitleBox"></div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  dollar: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  pin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  alert: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  file: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+  shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+};
+
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const easeOutCubic = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = x => {
+  const t = clamp(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const prog = (t, t0, dur) => clamp((t - t0) / Math.max(0.001, dur));
+const lerp = (a, b, p) => a + (b - a) * p;
+
+function reveal(el, p, dy = 22) {
+  if (!el) return;
+  const e = easeOutCubic(p);
+  el.style.opacity = e.toFixed(4);
+  el.style.transform = `translateY(${((1 - e) * dy).toFixed(2)}px)`;
+}
+
+let CFG = null;
+
+window.initStage = async function(payload) {
+  CFG = payload;
+  const { spec, screenMap, narratorUrl, screenSlot } = payload;
+
+  // Apply brand palette
+  const root = document.documentElement.style;
+  if (spec.brand?.accent) root.setProperty('--accent', spec.brand.accent);
+  if (spec.brand?.gold) root.setProperty('--gold', spec.brand.gold);
+  if (spec.brand?.paper) root.setProperty('--paper', spec.brand.paper);
+  document.getElementById('brandLabel').textContent = spec.brand?.product_label || spec.brand?.name || '';
+  document.getElementById('narratorImg').src = narratorUrl || '';
+
+  // Apply measured laptop screen slot
+  if (screenSlot) {
+    const slot = document.getElementById('laptopSlot');
+    slot.style.left = screenSlot.left + 'px';
+    slot.style.top = screenSlot.top + 'px';
+    slot.style.width = screenSlot.width + 'px';
+    slot.style.height = screenSlot.height + 'px';
+    const cx = ((screenSlot.left + screenSlot.width / 2) / 1920 * 100).toFixed(2);
+    const cy = ((screenSlot.top + screenSlot.height / 2) / 1080 * 100).toFixed(2);
+    document.getElementById('cLayerShot2').style.transformOrigin = `${cx}% ${cy}%`;
+  }
+
+  // Chapter progress dots
+  const dots = document.getElementById('chDots');
+  dots.innerHTML = '';
+  for (const ch of spec.chapters) {
+    const d = document.createElement('div');
+    d.className = 'ch-dot';
+    d.dataset.c = String(ch.number);
+    dots.appendChild(d);
+  }
+
+  // Preload all UI screen images in both full & laptop containers
+  const fullBox = document.getElementById('fullScreens');
+  const lapBox = document.getElementById('laptopScreens');
+  fullBox.innerHTML = '';
+  lapBox.innerHTML = '';
+  const waitImgs = [];
+  for (const [key, url] of Object.entries(screenMap)) {
+    for (const [box, cls] of [[fullBox, 'screen-img'], [lapBox, '']]) {
+      const img = document.createElement('img');
+      if (cls) img.className = cls;
+      img.dataset.key = key;
+      img.src = url;
+      box.appendChild(img);
+      waitImgs.push(img.decode().catch(() => {}));
+    }
+  }
+  await Promise.all(waitImgs);
+
+  // Build Opening Pain overlay
+  const chOpen = spec.chapters.find(c => c.type === 'opening_pain');
+  if (chOpen) {
+    document.getElementById('openingKicker').textContent = chOpen.kicker || '';
+    const po = document.getElementById('painOverlay');
+    po.innerHTML = `<div class="c-pain-head" id="cPainHead">${chOpen.pain_title || ''}</div>`;
+    (chOpen.pain_cards || []).forEach((card, i) => {
+      const div = document.createElement('div');
+      div.className = 'c-pain-card';
+      div.id = `cPain${i}`;
+      div.innerHTML = `<div class="c-pain-bar" style="background:${card.color || '#c99738'}"></div><div><h3>${card.title}</h3><p>${card.desc}</p></div>`;
+      po.appendChild(div);
+    });
+  }
+
+  // Build Guide Rails for laptop_intro & ui_walkthrough chapters
+  const gc = document.getElementById('guideContainer');
+  gc.innerHTML = '';
+  for (const ch of spec.chapters) {
+    if (ch.type !== 'laptop_intro' && ch.type !== 'ui_walkthrough') continue;
+    const panel = document.createElement('div');
+    panel.className = 'guide-panel';
+    panel.id = `guideCh${ch.number}`;
+    panel.style.display = 'none';
+    const compact = (ch.guide_cards || []).length >= 4;
+    if (compact) panel.style.gap = '9px';
+    panel.innerHTML = `<div class="guide-header">${ch.guide_header || ''}</div>`;
+    (ch.guide_cards || []).forEach((card, idx) => {
+      const el = document.createElement('div');
+      el.className = 'g-card' + (compact ? ' compact' : '');
+      el.dataset.idx = String(idx);
+      el.innerHTML = `<div class="g-k">${card.kicker || ''}</div><h3>${card.title || ''}</h3><p>${card.desc || ''}</p>`;
+      panel.appendChild(el);
+    });
+    gc.appendChild(panel);
+  }
+
+  // Build Closing CTA
+  const chClose = spec.chapters.find(c => c.type === 'closing_cta');
+  if (chClose) {
+    document.getElementById('closingBadge').textContent = chClose.badge || spec.brand?.product_label || '';
+    document.getElementById('closingTitle').textContent = chClose.title || '';
+    document.getElementById('closingSub').textContent = chClose.subtitle || '';
+    const cc = document.getElementById('closingChips');
+    cc.innerHTML = '';
+    const chips = chClose.chips || [];
+    cc.style.gridTemplateColumns = `repeat(${Math.min(4, Math.max(1, chips.length))}, 1fr)`;
+    chips.forEach((chip, i) => {
+      const el = document.createElement('div');
+      el.className = 'c-chip';
+      el.id = `cChip${i}`;
+      el.innerHTML = `<div class="c-chip-icon">${ICONS[chip.icon] || ICONS.check}</div><b>${chip.title}</b><span>${chip.desc}</span>`;
+      cc.appendChild(el);
+    });
+  }
+};
+
+function showScreen(containerId, key) {
+  document.querySelectorAll(`#${containerId} img`).forEach(img => {
+    img.style.opacity = (img.dataset.key === String(key)) ? '1' : '0';
+  });
+}
+
+function resolvePoint(ref, coords, fallback = [50, 50]) {
+  if (!ref) return fallback;
+  if (Array.isArray(ref) && ref.length >= 2) return [Number(ref[0]), Number(ref[1])];
+  if (typeof ref === 'string' && coords[ref]) return [coords[ref].cx, coords[ref].cy];
+  return fallback;
+}
+
+function resolveSpot(spot, coords) {
+  if (!spot) return null;
+  if (typeof spot.coord === 'string' && coords[spot.coord]) {
+    const c = coords[spot.coord];
+    return { x: c.x, y: c.y, w: c.w, h: c.h, label: spot.label || '', danger: !!spot.danger };
+  }
+  return spot;
+}
+
+function setSpot(cfg, p) {
+  const el = document.getElementById('spotBox');
+  const tag = document.getElementById('spotTag');
+  if (!cfg || p <= 0) {
+    el.style.opacity = '0';
+    return;
+  }
+  el.style.left = cfg.x + '%';
+  el.style.top = cfg.y + '%';
+  el.style.width = cfg.w + '%';
+  el.style.height = cfg.h + '%';
+  el.classList.toggle('danger', !!cfg.danger);
+  tag.textContent = cfg.label || '';
+  tag.style.display = cfg.label ? 'block' : 'none';
+  el.style.opacity = easeOutCubic(p).toFixed(3);
+}
+
+function setCursor(curId, ripId, pos, visible, clickP = 0, danger = false) {
+  const cw = document.getElementById(curId);
+  const rp = document.getElementById(ripId);
+  if (!visible || !pos) {
+    cw.style.opacity = '0';
+    return;
+  }
+  cw.style.opacity = '1';
+  cw.style.left = pos[0].toFixed(2) + '%';
+  cw.style.top = pos[1].toFixed(2) + '%';
+  rp.classList.toggle('danger', danger);
+  if (clickP > 0 && clickP < 1) {
+    const e = easeOutCubic(clickP);
+    rp.style.opacity = (1 - e).toFixed(3);
+    rp.style.transform = `scale(${(0.35 + e * 1.15).toFixed(3)})`;
+  } else {
+    rp.style.opacity = '0';
+  }
+}
+
+window.renderFrame = async function(state) {
+  const { t, env, timeline, coords, shot1Src, shot2Src } = state;
+  const spec = CFG.spec;
+  const segs = timeline.segments;
+  const cues = timeline.sub_cues || segs;
+  const S = Object.fromEntries(segs.map(s => [s.id, s]));
+
+  // Decode current Flow video frames
+  const decodes = [];
+  if (shot1Src) {
+    const e1 = document.getElementById('cShot1Img');
+    if (e1.getAttribute('src') !== shot1Src) {
+      e1.setAttribute('src', shot1Src);
+      decodes.push(e1.decode().catch(() => {}));
+    }
+  }
+  if (shot2Src) {
+    const e2 = document.getElementById('cShot2Img');
+    if (e2.getAttribute('src') !== shot2Src) {
+      e2.setAttribute('src', shot2Src);
+      decodes.push(e2.decode().catch(() => {}));
+    }
+  }
+  if (decodes.length) await Promise.all(decodes);
+
+  // Locate key chapter boundaries dynamically from spec
+  const chOpen = spec.chapters.find(c => c.type === 'opening_pain');
+  const chLap = spec.chapters.find(c => c.type === 'laptop_intro');
+  const chClose = spec.chapters.find(c => c.type === 'closing_cta');
+
+  const lapSeg0 = chLap ? S[chLap.segments[0].id] : null;
+  const lapSeg1 = (chLap && chLap.segments.length >= 2) ? S[chLap.segments[1].id] : null;
+  const firstUiCh = spec.chapters.find(c => c.type === 'ui_walkthrough');
+  const fullStartSeg = lapSeg1 || (firstUiCh ? S[firstUiCh.segments[0].id] : null);
+  const closeSeg0 = chClose ? S[chClose.segments[0].id] : null;
+
+  const laptopIn = lapSeg0 ? (lapSeg0.start - 0.30) : 0;
+  const zoomStart = fullStartSeg ? (fullStartSeg.start - 0.45) : 9999;
+  const ch6Start = closeSeg0 ? (closeSeg0.start - 0.30) : 9999;
+
+  // Determine active segment & chapter
+  let activeSeg = segs[segs.length - 1];
+  for (const s of segs) {
+    if (t >= s.start - 0.08 && t <= s.end + s.pause_after) {
+      activeSeg = s;
+      break;
+    }
+  }
+  if (t < segs[0].start) activeSeg = segs[0];
+  const activeCh = spec.chapters.find(c => c.number === activeSeg.chapter) || spec.chapters[0];
+  const activeSegSpec = activeCh.segments.find(s => s.id === activeSeg.id) || activeCh.segments[0];
+
+  // Progress dots
+  document.querySelectorAll('#chDots .ch-dot').forEach(dot => {
+    const c = Number(dot.dataset.c);
+    dot.classList.remove('active', 'past');
+    if (c === activeCh.number) dot.classList.add('active');
+    else if (c < activeCh.number) dot.classList.add('past');
+  });
+
+  // 1. Opening Pain Layer (Flow Shot 1)
+  const pEnterLap = chOpen ? easeInOutCubic(prog(t, laptopIn, 0.45)) : 1;
+  document.getElementById('cLayerShot1').style.opacity = (1 - pEnterLap).toFixed(4);
+  if (chOpen && chOpen.segments.length >= 2) {
+    const sPain = S[chOpen.segments[1].id];
+    document.getElementById('cShot1Scrim').style.opacity = easeInOutCubic(prog(t, sPain.start - 0.25, 0.55)).toFixed(4);
+    reveal(document.getElementById('cPainHead'), prog(t, sPain.start - 0.1, 0.45), 18);
+    const cards = chOpen.pain_cards || [];
+    const step = 0.84 / Math.max(1, cards.length);
+    cards.forEach((_, i) => {
+      const ts = sPain.start + 0.25 + i * (Math.max(1, sPain.duration) * step);
+      reveal(document.getElementById(`cPain${i}`), prog(t, ts, 0.50), 22);
+    });
+  }
+
+  // 2. Laptop Desk Layer (Flow Shot 2) & Full UI Layer crossfade
+  const pZoomIn = easeInOutCubic(prog(t, zoomStart, 0.90));
+  const pEnterFull = easeInOutCubic(prog(t, zoomStart + 0.35, 0.55));
+  const pExitFull = easeInOutCubic(prog(t, ch6Start, 0.60));
+
+  const opDemo = clamp(pEnterFull * (1 - pExitFull));
+  document.getElementById('sceneDemo').style.opacity = opDemo.toFixed(4);
+
+  const l2 = document.getElementById('cLayerShot2');
+  const opShot2Intro = pEnterLap * (1 - pEnterFull);
+  const opShot2Close = pExitFull;
+  l2.style.opacity = Math.max(opShot2Intro, opShot2Close).toFixed(4);
+
+  if (t < ch6Start - 0.5) {
+    const zScale = lerp(1.0, 2.35, pZoomIn);
+    l2.style.transform = `scale(${zScale.toFixed(4)})`;
+    document.getElementById('cClosingScrim').style.opacity = '0';
+
+    // Drive actions inside laptop screen during lapSeg0
+    if (chLap && lapSeg0) {
+      const lapActs = chLap.segments[0].actions || [];
+      let curAct = lapActs[0] || { screen: '01' };
+      let actStartT = lapSeg0.start;
+      for (const a of lapActs) {
+        const atT = lapSeg0.start + (a.at_sec != null ? a.at_sec : (a.at || 0) * lapSeg0.duration);
+        if (t >= atT) { curAct = a; actStartT = atT; }
+      }
+      showScreen('laptopScreens', curAct.screen || '01');
+      const fromPt = resolvePoint(curAct.cursor_from, coords, [30, 76]);
+      const toPt = resolvePoint(curAct.cursor_to, coords, fromPt);
+      const mp = easeInOutCubic(prog(t, actStartT, curAct.move_dur || 1.2));
+      const pos = [lerp(fromPt[0], toPt[0], mp), lerp(fromPt[1], toPt[1], mp)];
+      let clickP = 0;
+      if (curAct.click) {
+        const ct = curAct.click_at_sec != null
+          ? lapSeg0.start + curAct.click_at_sec
+          : (curAct.click_at != null ? lapSeg0.start + curAct.click_at * lapSeg0.duration : actStartT + 0.6);
+        clickP = prog(t, ct - 0.25, 0.35);
+      }
+      setCursor('lapCursor', 'lapRipple', pos, opShot2Intro > 0.05 && !!curAct.cursor_to, clickP, !!curAct.danger);
+    }
+  } else {
+    // Closing zoom-out back to bright laptop desk
+    const pZoomOut = easeOutCubic(prog(t, ch6Start, 0.90));
+    l2.style.transform = `scale(${lerp(1.16, 1.0, pZoomOut).toFixed(4)})`;
+    showScreen('laptopScreens', (chClose && chClose.backdrop_screen) || '03');
+    setCursor('lapCursor', 'lapRipple', null, false, 0, false);
+    document.getElementById('cClosingScrim').style.opacity = (pExitFull * 0.92).toFixed(4);
+  }
+
+  // 3. Full UI Walkthrough driven completely by activeCh & activeSegSpec.actions
+  if (activeCh.type === 'laptop_intro' || activeCh.type === 'ui_walkthrough') {
+    const pill = document.getElementById('demoPill');
+    pill.textContent = activeCh.pill || '';
+    pill.className = 'pill' + (activeCh.pill_gold ? ' gold' : '');
+    document.getElementById('demoSub').textContent = activeCh.sub || '';
+    document.getElementById('demoTitle').textContent = activeSegSpec.title || activeCh.title || '';
+    document.getElementById('browserLabel').textContent = activeCh.browser_label || spec.brand?.browser_url || '';
+
+    const acts = activeSegSpec.actions || [];
+    let curAct = acts[0] || { screen: '03' };
+    let prevAct = null;
+    let actStartT = activeSeg.start;
+    for (let i = 0; i < acts.length; i++) {
+      const a = acts[i];
+      const atT = activeSeg.start + (a.at_sec != null ? a.at_sec : (a.at || 0) * activeSeg.duration);
+      if (t >= atT || i === 0) {
+        prevAct = i > 0 ? acts[i - 1] : null;
+        curAct = a;
+        actStartT = atT;
+      }
+    }
+
+    showScreen('fullScreens', curAct.screen || '03');
+
+    // Guide panel cards highlight
+    document.querySelectorAll('#guideContainer .guide-panel').forEach(p => {
+      p.style.display = (p.id === `guideCh${activeCh.number}`) ? 'flex' : 'none';
+    });
+    const activeIdx = curAct.guide_index != null ? curAct.guide_index : (activeSegSpec.guide_index ?? 0);
+    const dangerIdx = (curAct.danger || curAct.spot?.danger) ? activeIdx : -1;
+    document.querySelectorAll(`#guideCh${activeCh.number} .g-card`).forEach((c, idx) => {
+      c.classList.remove('active', 'done', 'danger');
+      if (idx === activeIdx) {
+        c.classList.add('active');
+        if (idx === dangerIdx) c.classList.add('danger');
+      } else if (idx < activeIdx) {
+        c.classList.add('done');
+      }
+    });
+
+    // Spotlight box
+    const spotCfg = resolveSpot(curAct.spot, coords);
+    setSpot(spotCfg, spotCfg ? prog(t, actStartT + (curAct.spot_delay ?? 0.08), 0.38) : 0);
+
+    // Animated presenter cursor & click ripple
+    const showCur = curAct.hide_cursor ? false : (!!curAct.cursor_to || !!curAct.cursor_from);
+    const fallbackFrom = prevAct ? resolvePoint(prevAct.cursor_to, coords, [50, 50]) : [60, 45];
+    const fromPt = resolvePoint(curAct.cursor_from, coords, fallbackFrom);
+    const toPt = resolvePoint(curAct.cursor_to, coords, fromPt);
+    const mp = easeInOutCubic(prog(t, actStartT, curAct.move_dur || 0.85));
+    const pos = [lerp(fromPt[0], toPt[0], mp), lerp(fromPt[1], toPt[1], mp)];
+    let clickP = 0;
+    if (curAct.click) {
+      const ct = curAct.click_at_sec != null
+        ? activeSeg.start + curAct.click_at_sec
+        : (curAct.click_at != null ? activeSeg.start + curAct.click_at * activeSeg.duration : actStartT + (curAct.move_dur || 0.75));
+      clickP = prog(t, ct - 0.28, 0.34);
+    }
+    setCursor('cursorWrap', 'clickRipple', pos, showCur, clickP, !!(curAct.danger || curAct.spot?.danger));
+  }
+
+  // 4. Closing CTA animation
+  const op6 = clamp(prog(t, ch6Start + 0.12, 0.50));
+  document.getElementById('sceneCh6').style.opacity = op6.toFixed(4);
+  if (chClose) {
+    reveal(document.getElementById('closingCard'), prog(t, ch6Start + 0.05, 0.55), 24);
+    (chClose.chips || []).forEach((_, i) => {
+      reveal(document.getElementById(`cChip${i}`), prog(t, ch6Start + 0.45 + i * 0.25, 0.48), 22);
+    });
+  }
+
+  // 5. Auto-hide bottom-left narrator circle & top-chrome on Flow real-person Shot 1
+  const narratorOp = pEnterLap;
+  document.getElementById('narratorWrap').style.opacity = narratorOp.toFixed(4);
+  document.getElementById('topChrome').style.opacity = narratorOp.toFixed(4);
+  document.getElementById('subtitleWrap').classList.toggle('full-center', narratorOp < 0.25);
+
+  const energy = clamp(env || 0);
+  document.getElementById('haloOuter').style.transform = `scale(${(1 + energy * 0.13).toFixed(4)})`;
+  document.getElementById('haloOuter').style.opacity = (0.22 + energy * 0.65).toFixed(3);
+  document.getElementById('haloInner').style.transform = `scale(${(1 + energy * 0.17).toFixed(4)})`;
+  document.getElementById('haloInner').style.opacity = (0.14 + energy * 0.52).toFixed(3);
+  document.getElementById('narratorCircle').style.transform = `scale(${(1 + energy * 0.022).toFixed(4)})`;
+
+  // 6. SSOT Verbatim Subtitle Bar
+  const subEl = document.getElementById('subtitleBox');
+  let spk = null;
+  for (const s of cues) {
+    if (t >= s.start - 0.03 && t <= s.end + 0.14) {
+      spk = s;
+      break;
+    }
+  }
+  if (spk) {
+    subEl.textContent = spk.subtitle;
+    const fIn = easeOutCubic(prog(t, spk.start - 0.03, 0.16));
+    const fOut = 1 - prog(t, spk.end + 0.02, 0.12);
+    subEl.style.opacity = Math.min(fIn, fOut).toFixed(3);
+  } else {
+    subEl.style.opacity = '0';
+  }
+};
+</script>
+</body>
+</html>
