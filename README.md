@@ -25,8 +25,8 @@ uv run python engine/run_pipeline.py \
 
 ## 用 Muse 或其他 AI 代理安裝
 
-1. 解壓縮 `ai-proposal-video.zip`，得到一個 `ai-proposal-video/` 資料夾（內含 `SKILL.md`）。
-2. 本機型代理（Claude Code、Codex、OpenCode、Muse Code 等）：把整個 `ai-proposal-video/` 放進代理的 Agent Skills 目錄（常見為 `~/.agents/skills/` 或 `~/.claude/skills/`），或在對話中直接請代理讀取此資料夾的 `SKILL.md`。
+1. 解壓縮 `ai-proposal-video.zip`。zip 內是攤平的內容，`SKILL.md` 直接在解壓出來的資料夾根目錄（不再多包一層 `ai-proposal-video/`）；解壓到的資料夾名稱請命名為 `ai-proposal-video/`。
+2. 本機型代理（Claude Code、Codex、OpenCode、Muse Code 等）：把整個解壓後的 `ai-proposal-video/` 資料夾放進代理的 Agent Skills 目錄（常見為 `~/.agents/skills/` 或 `~/.claude/skills/`），或在對話中直接請代理讀取該資料夾的 `SKILL.md`。
 3. **Muse 桌面 App 的注意事項**：截至目前的 Muse 官方說明，Muse App 的「Skills」是 Meta 內建能力，**沒有**官方的通用 `SKILL.md` 匯入按鈕。要把本包裝進 Muse 的雲端 VM，請看下一節。
 4. 在對話中說「用 ai-proposal-video 幫我把 ___ 做成提案影片」。代理會讀 `SKILL.md` 並依流程安裝依賴、寫 `video-spec.json`、截圖、配音、渲染與驗收。
 
